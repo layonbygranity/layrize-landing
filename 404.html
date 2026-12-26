@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>layRize</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>
+  // Anything that is not the landing page is a layRize ID or an app link: layrize.com/arjun-rao opens that profile in the app.
+  location.replace("https://app.layrize.com" + location.pathname + location.search + location.hash);
+</script>
+<style>html,body{margin:0;height:100%;background:#0A0A0B;color:#ECECEF;font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center}a{color:#3FD6A6}</style>
+</head>
+<body><p>Opening <a id="go" href="https://app.layrize.com">layRize</a>…</p>
+<script>document.getElementById("go").href = "https://app.layrize.com" + location.pathname;</script>
+</body>
+</html>

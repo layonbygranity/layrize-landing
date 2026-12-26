@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>layRize: get referred from inside, with Rizo</title>
+<meta name="description" content="layRize gets you referred by people who work at the company. Rizo, your AI agent, keeps one Brain of your career, picks jobs that fit, prepares the referral request and interviews you before the real round.">
+<link rel="canonical" href="https://layrize.com/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0A0A0B">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="layRize">
+<meta property="og:url" content="https://layrize.com/">
+<meta property="og:title" content="layRize: get referred from inside, with Rizo">
+<meta property="og:description" content="Rizo keeps one Brain of your career, picks the jobs that fit and prepares the ask. A real insider at the company decides to refer you.">
+<meta property="og:image" content="https://layrize.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="layRize: get referred from inside, with Rizo">
+<meta name="twitter:description" content="Rizo keeps one Brain of your career, picks the jobs that fit and prepares the ask. A real insider decides to refer you.">
+<meta name="twitter:image" content="https://layrize.com/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"layRize","url":"https://layrize.com/","logo":"https://layrize.com/apple-touch-icon.png"},{"@type":"WebApplication","name":"layRize","url":"https://app.layrize.com/","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android","description":"Job referrals from insiders, an AI agent (Rizo) that picks jobs and prepares requests, AI and human mock interviews, mentors and meetups.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a scroll story. The app's own 3D Brain stays pinned on the right (on top on phones) while the
+   chapters scroll past; each chapter lights the region of the Brain that part of layRize reads from. */
+:root {
+  --bg: #0A0A0B;
+  --s1: #111113;
+  --s2: #18181B;
+  --line: rgba(255, 255, 255, .08);
+  --line2: rgba(255, 255, 255, .15);
+  --ink: #EDEDEF;
+  --ink2: #A0A0A8;
+  --muted: #6B6B74;
+  --green: #3FD6A6;
+  --green-dim: rgba(63, 214, 166, .12);
+  --on-green: #04130D;
+  --sans: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --display: "Bricolage Grotesque", "Manrope", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --nav: 64px;
+  --gutter: clamp(16px, 4vw, 64px);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html { background: var(--bg); }
+body { background: transparent; color: var(--ink); font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
+.glow { position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+  radial-gradient(60% 50% at 78% 38%, rgba(63, 214, 166, .22), transparent 70%),
+  radial-gradient(45% 40% at 8% 0%, rgba(63, 214, 166, .14), transparent 70%),
+  radial-gradient(50% 45% at 30% 100%, rgba(40, 120, 255, .06), transparent 70%); }
+main, footer { position: relative; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
+.wrap { width: 100%; max-width: 1600px; margin-inline: auto; padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 0; background: #000; border: 1px solid var(--green); color: var(--ink); font-weight: 600; font-size: 14px; letter-spacing: .01em; white-space: nowrap; transition: background .18s ease-out, box-shadow .18s ease-out, color .18s ease-out; }
+.btn:hover { background: rgba(63, 214, 166, .08); box-shadow: 0 0 24px -6px rgba(63, 214, 166, .55); }
+.btn-primary { color: var(--green); }
+.btn-quiet { border-color: rgba(63, 214, 166, .35); }
+
+/* Nav */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; height: var(--nav); background: rgba(10, 10, 11, .55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; gap: 32px; height: 100%; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
+.nav-links { margin-left: auto; }
+.brand svg.logo { height: 26px; width: auto; display: block; }
+.nav-links { display: flex; gap: 24px; font-size: 14px; color: var(--ink2); }
+.nav-links a:hover, .nav-links a.on { color: var(--ink); }
+
+/* Story */
+.story { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+.stage { grid-column: 7 / -1; grid-row: 1 / span 6; align-self: start; position: sticky; top: calc(var(--nav) + env(safe-area-inset-top, 0px)); height: calc(100svh - var(--nav)); min-height: 520px; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.stage canvas:active { cursor: grabbing; }
+.halo { position: absolute; inset: 18% 12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(63, 214, 166, .10), transparent); pointer-events: none; }
+.zone-tag { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 99px; background: rgba(10, 10, 11, .78); border: 1px solid rgba(63, 214, 166, .55); font-size: 13px; font-weight: 500; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .3s ease-out; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); will-change: transform; }
+.zone-tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.zone-tag b { font-family: var(--mono); font-weight: 400; font-size: 11px; color: var(--ink2); }
+.caption { position: absolute; left: 0; right: 0; bottom: 32px; display: flex; justify-content: center; }
+.caption p { font-size: 13px; color: var(--ink2); text-align: center; max-width: 38ch; }
+.caption p b { color: var(--ink); font-weight: 500; }
+
+.chapter { grid-column: 1 / span 6; min-height: calc(100svh - var(--nav)); display: flex; flex-direction: column; justify-content: center; gap: 28px; padding-block: 96px; border-bottom: 1px solid var(--line); min-width: 0; }
+.chapter:last-of-type { border-bottom: 0; }
+.kicker { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.kicker span { color: var(--ink); }
+.kicker i { width: 24px; height: 1px; background: var(--line2); }
+.kicker em { font-style: normal; color: var(--green); }
+.chapter h2 { font-size: clamp(32px, 3.6vw, 52px); line-height: 1.04; max-width: 16ch; }
+.chapter h2 span { color: var(--muted); }
+.chapter > p { font-size: 18px; color: var(--ink2); max-width: 46ch; }
+
+.hero h1 { font-size: clamp(44px, 5.6vw, 88px); line-height: .98; letter-spacing: -.02em; max-width: 12ch; }
+.hero h1 span { color: var(--muted); }
+.hero > p { font-size: 20px; }
+.ctas { display: flex; flex-wrap: wrap; gap: 8px; }
+.scroll-hint { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+.scroll-hint i { width: 18px; height: 28px; border: 1px solid var(--line2); border-radius: 10px; position: relative; flex: none; }
+.scroll-hint i::after { content: ""; position: absolute; left: 50%; top: 6px; width: 2px; height: 6px; margin-left: -1px; border-radius: 2px; background: var(--ink2); animation: wheel 1.8s ease-in-out infinite; }
+@keyframes wheel { 60% { transform: translateY(8px); opacity: 0; } }
+
+/* Feature rows */
+.rows { display: flex; flex-direction: column; border-top: 1px solid var(--line); max-width: 560px; }
+.rows div { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.rows dt { font-weight: 500; font-size: 15px; }
+.rows dd { color: var(--ink2); font-size: 15px; }
+.rizo-head { display: flex; align-items: center; gap: 16px; }
+.rizo-head img { width: 88px; height: 88px; flex: none; filter: drop-shadow(0 10px 24px rgba(0,0,0,.5)); }
+.nav-cta { margin-left: 16px; padding: 9px 16px !important; font-size: 14px !important; }
+@media (max-width: 720px) { .rizo-head img { width: 64px; height: 64px; } .nav-cta { display: none; } }
+
+/* Product snippets */
+.ui { max-width: 560px; background: var(--s1); border: 1px solid var(--line); border-radius: 12px; padding: 16px; font-size: 13px; display: flex; flex-direction: column; gap: 12px; }
+.r { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.r > div { min-width: 0; }
+.co { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none; background: var(--s2); border: 1px solid var(--line2); font-weight: 600; }
+.av { width: 30px; height: 30px; border-radius: 50%; flex: none; background: var(--s2); border: 1px solid var(--line2); display: grid; place-items: center; font-size: 11px; color: var(--ink2); }
+.t { font-weight: 500; font-size: 14px; }
+.m { color: var(--muted); font-size: 12px; }
+.pill { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line2); color: var(--ink2); white-space: nowrap; margin-left: auto; }
+.pill.go { color: var(--green); border-color: rgba(63, 214, 166, .45); background: var(--green-dim); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { font-size: 12px; color: var(--ink2); background: var(--s2); padding: 3px 8px; border-radius: 6px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cell { background: var(--s2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.cell b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.cell.go b { color: var(--green); }
+.msg { max-width: 84%; padding: 8px 12px; border-radius: 12px; line-height: 1.45; }
+.msg.them { background: var(--s2); border-top-left-radius: 4px; }
+.msg.me { background: var(--ink); color: #111; margin-left: auto; border-top-right-radius: 4px; }
+.msg small { display: block; font-size: 11px; color: var(--green); margin-bottom: 2px; font-weight: 500; }
+.compose { display: flex; gap: 8px; align-items: center; }
+.compose span { flex: 1; height: 36px; border-radius: 99px; border: 1px solid var(--line2); display: flex; align-items: center; padding: 0 14px; color: var(--muted); }
+.compose b { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; flex: none; }
+.tabs3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--s2); border-radius: 10px; }
+.tabs3 span { text-align: center; padding: 7px 0; border-radius: 7px; color: var(--ink2); font-size: 12px; }
+.tabs3 span.on { background: var(--ink); color: #111; font-weight: 500; }
+.wave { display: flex; align-items: center; gap: 3px; height: 34px; }
+.wave i { flex: 1; background: var(--ink2); opacity: .55; border-radius: 2px; animation: wv 1.3s ease-in-out infinite; }
+@keyframes wv { 50% { transform: scaleY(.4); } }
+
+/* Close */
+.close { border-top: 1px solid var(--line); }
+.close .wrap { padding-block: 128px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 32px; }
+.close h2 { font-family: var(--display); grid-column: 1 / span 9; font-size: clamp(40px, 6.4vw, 96px); line-height: .98; letter-spacing: -.02em; }
+.close h2 span { color: var(--muted); }
+.close .side { grid-column: 1 / span 6; display: flex; flex-direction: column; gap: 24px; }
+.close .side p { color: var(--ink2); font-size: 18px; max-width: 42ch; }
+footer { border-top: 1px solid var(--line); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding-block: 28px; font-size: 14px; color: var(--muted); }
+footer nav { display: flex; flex-wrap: wrap; gap: 24px; }
+footer a:hover { color: var(--ink); }
+
+/* Tablet and phone: the Brain pins to the top, the chapters scroll under it */
+@media (max-width: 900px) {
+  :root { --nav: 56px; }
+  .nav-links { display: none; }
+  .story { display: block; }
+  .stage { position: sticky; z-index: 5; height: 38svh; min-height: 250px; max-height: 360px; margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))); background: radial-gradient(70% 70% at 50% 50%, rgba(63, 214, 166, .14), transparent 70%), linear-gradient(var(--bg) 90%, rgba(10, 10, 11, 0)); border-bottom: 1px solid var(--line); }
+  .caption { display: none; }
+  .chapter { min-height: 0; padding-block: 56px; gap: 22px; }
+  .chapter.hero { padding-top: 24px; }
+  .close .wrap { padding-block: 88px; }
+  .close h2, .close .side { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .rows div { grid-template-columns: 1fr; gap: 2px; }
+  .hero > p, .chapter > p { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
+<style>body{margin:0}img{max-width:100%}</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="layRize home"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-8 -2 559 148" width="559" height="148" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-12.6 -6.1) scale(1.2625)" stroke-width="20"><path d="M20 20V80H80" stroke="#F4F4F5"></path><path d="M48 20H80V52" stroke="#3FD6A6"></path></g><g transform="translate(142.5 0)" stroke="#F4F4F5" stroke-width="15"><path transform="translate(0 0)" d="M0 14V100"></path><path transform="translate(28 0)" d="M44 50H16A16 16 0 0 0 0 66V84A16 16 0 0 0 16 100H44M44 50V100"></path><path transform="translate(100 0)" d="M0 50V84A16 16 0 0 0 16 100H44M44 50V114A16 16 0 0 1 28 130H8"></path><path transform="translate(173 0)" d="M0 100V14H34A16 16 0 0 1 50 30V47A16 16 0 0 1 34 63H0M27 63L50 100"></path><path transform="translate(259 0)" d="M0 50V100"></path><path transform="translate(285 0)" d="M0 50H38L0 100H38"></path><path transform="translate(349 0)" d="M0 75H44V66A16 16 0 0 0 28 50H16A16 16 0 0 0 0 66V84A16 16 0 0 0 16 100H40"></path><path transform="translate(259 0)" d="M-9 13H5V27" stroke="#3FD6A6" stroke-width="13"></path></g></svg></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#rizo">Rizo</a><a href="#jobs">Jobs</a><a href="#refs">Refs</a><a href="#grow">Grow</a><a href="#social">Social</a><a href="#brain">Rizo Brain</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="https://app.layrize.com">Open layRize</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap story">
+    <div class="stage" aria-hidden="true">
+      <div class="halo"></div>
+      <canvas id="brain-3d"></canvas>
+      <div class="zone-tag" id="zone-tag"><i></i><span id="zone-name">Skills</span><b id="zone-count">14</b></div>
+    </div>
+
+    <section class="chapter hero" data-zone="-1">
+      <h1>Tell it once. <span>Get referred from inside.</span></h1>
+      <p>Rizo, your agent, keeps one Brain of your career: what you've done, what you're good at, what you want next. He picks the roles that fit and prepares the request. A real insider at the company decides to refer you.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="https://app.layrize.com/onboarding?start=signup">Get started</a>
+        <a class="btn btn-quiet" href="#rizo">Meet Rizo</a>
+      </div>
+    </section>
+    <section class="chapter" id="rizo" data-zone="all" data-label="Rizo" data-count="" data-caption="Rizo reads <b>all of your Brain</b>.">
+      <div class="kicker"><span>Rizo</span><i></i>your <em>agent</em></div>
+      <div class="rizo-head"><img src="/rizo.png" alt="Rizo, the layRize agent" width="96" height="96"><h2>Meet Rizo. <span>Your agent for the whole job hunt.</span></h2></div>
+      <p>Rizo works in every part of layRize. Ask him anything, or let him get on with it. Nothing goes out in your name until you approve it.</p>
+      <dl class="rows">
+        <div><dt>Picks your jobs</dt><dd>Reads every new role, scores it against you and puts the best ones on your deck, with the reason.</dd></div>
+        <div><dt>Prepares the ask</dt><dd>Writes the referral request and tailors your CV for that job.</dd></div>
+        <div><dt>Interviews you</dt><dd>An interview with Rizo, out loud, built from the job description, with a report on what to fix.</dd></div>
+        <div><dt>Finds your people</dt><dd>Insiders who can refer you, interviewers who hire for the role, mentors a step ahead.</dd></div>
+      </dl>
+    </section>
+
+
+    <section class="chapter" id="jobs" data-zone="2" data-label="Skills" data-count="14" data-caption="Jobs reads your <b>Skills</b> to score every role.">
+      <div class="kicker"><span>Jobs</span><i></i>reads <em>Skills</em></div>
+      <h2>A short deck of jobs that fit. <span>Swipe to decide.</span></h2>
+      <p>Each job gets a fit score from your skills, level, city and pay. Keep it or pass, and the deck gets sharper.</p>
+      <div class="ui">
+        <div class="r"><span class="co">S</span><div><div class="t">Product Designer II</div><div class="m">Swiggy · Bengaluru · ₹28–36 L</div></div><span class="pill go">92% fit</span></div>
+        <div class="chips"><span>Figma</span><span>Design systems</span><span>3–5 yrs</span><span>2 Refs work here</span></div>
+      </div>
+      <dl class="rows">
+        <div><dt>For you</dt><dd>Your scored deck. Swipe right to keep, left to pass.</dd></div>
+        <div><dt>Market</dt><dd>Every open role, with filters.</dd></div>
+        <div><dt>Applied</dt><dd>Saved, applied, referred, interview, offer. One tracker.</dd></div>
+        <div><dt>Assistant</dt><dd>Finds jobs, tailors your CV and drafts referral requests. Nothing is sent until you approve.</dd></div>
+      </dl>
+    </section>
+
+    <section class="chapter" id="refs" data-zone="5" data-label="Experience" data-count="9" data-caption="A Ref sees your <b>Experience</b> before deciding to refer you.">
+      <div class="kicker"><span>Refs</span><i></i>reads <em>Experience</em></div>
+      <h2>Referrals from people who work there. <span>Verified first.</span></h2>
+      <p>A Ref is an employee who has confirmed their work email. They see who's asking, for which role and why they fit, then refer or run a quick first round.</p>
+      <div class="ui">
+        <div class="r"><span class="av">AR</span><div><div class="t">Ananya R. asks for a referral</div><div class="m">Product Designer II · 4 yrs · led a checkout redesign</div></div><span class="pill go">88% fit</span></div>
+        <div class="split"><div class="cell"><span class="m">Referrals</span><b>12</b></div><div class="cell go"><span class="m">Hired</span><b>5</b></div></div>
+      </div>
+      <dl class="rows">
+        <div><dt>Verified</dt><dd>Only people with a checked company email can be asked.</dd></div>
+        <div><dt>Round 1</dt><dd>A short first-round review, so strong candidates move faster.</dd></div>
+        <div><dt>Credibility</dt><dd>Refs build a record from referrals that work out. No cash, no tips.</dd></div>
+      </dl>
+    </section>
+
+    <section class="chapter" id="grow" data-zone="1" data-label="Projects" data-count="5" data-caption="Grow asks about your <b>Projects</b> in every mock interview.">
+      <div class="kicker"><span>Grow</span><i></i>reads <em>Projects</em></div>
+      <h2>Practise with Rizo, then with a person. <span>Then plan what's next.</span></h2>
+      <p>Mock interviews built from the work you've actually done, and guidance from people a few steps ahead.</p>
+      <div class="ui">
+        <div class="tabs3"><span class="on">Prep</span><span>Interview</span><span>Pathway</span></div>
+        <div class="r"><span class="m">Question 3 of 6</span><span class="pill go">Listening</span></div>
+        <div class="t">Walk me through a design decision you had to defend.</div>
+        <div class="wave"><i style="height:30%"></i><i style="height:62%;animation-delay:-.2s"></i><i style="height:92%;animation-delay:-.4s"></i><i style="height:48%;animation-delay:-.6s"></i><i style="height:76%;animation-delay:-.8s"></i><i style="height:38%;animation-delay:-1s"></i><i style="height:86%;animation-delay:-.3s"></i><i style="height:54%;animation-delay:-.5s"></i><i style="height:34%;animation-delay:-.7s"></i><i style="height:70%;animation-delay:-.9s"></i><i style="height:44%;animation-delay:-.1s"></i><i style="height:66%;animation-delay:-1.1s"></i><i style="height:40%;animation-delay:-.25s"></i><i style="height:80%;animation-delay:-.65s"></i></div>
+      </div>
+      <dl class="rows">
+        <div><dt>Prep</dt><dd>An AI mock interview for the exact role, answered out loud, with a report after.</dd></div>
+        <div><dt>Interview</dt><dd>A mock with a real interviewer who hires for that role. Feedback, recording and transcript.</dd></div>
+        <div><dt>Pathway</dt><dd>Mentors to ask or book, and the steps between you and the role you want.</dd></div>
+      </dl>
+    </section>
+
+    <section class="chapter" id="social" data-zone="0" data-label="Preferences" data-count="6" data-caption="Social uses your <b>Preferences</b> to put the right people close.">
+      <div class="kicker"><span>Social</span><i></i>reads <em>Preferences</em></div>
+      <h2>Meet the people on your path. <span>In person, too.</span></h2>
+      <p>Orbit puts the most relevant people closest: same role and city first, then your field. Meetup brings in professional events from around your city, each with its own group chat.</p>
+      <div class="ui">
+        <div class="r" style="padding-bottom:12px;border-bottom:1px solid var(--line)"><span class="co" style="border-radius:50%">G</span><div><div class="t">GenAI Builders Bengaluru</div><div class="m">24 members · <span style="color:var(--green)">live</span></div></div></div>
+        <div class="msg them"><small>Karthik · host</small>Doors open at 5:30. Bring a laptop for the demo round.</div>
+        <div class="msg me">Anyone coming from Koramangala? Happy to share a cab.</div>
+        <div class="compose"><span>Message</span><b><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h11M9 4l4 4-4 4"/></svg></b></div>
+      </div>
+      <dl class="rows">
+        <div><dt>People</dt><dd>Orbit rings and a career-path view. Tap anyone and their profile slides up.</dd></div>
+        <div><dt>Meetup</dt><dd>Events from Meetup, Luma, Hasgeek and Google Developer Groups, plus team picks. Map, filters and your ticket.</dd></div>
+        <div><dt>Chats</dt><dd>A live group chat per event, for the host and confirmed guests only.</dd></div>
+      </dl>
+    </section>
+
+    <section class="chapter" id="brain" data-zone="all" data-label="Rizo Brain" data-count="" data-caption="Seven regions. <b>Talk to it and it fills.</b>">
+      <div class="kicker"><span>Rizo Brain</span><i></i>is <em>all of it</em></div>
+      <h2>Rizo Brain: your career memory. <span>Talk to it like a person.</span></h2>
+      <p>Tell Rizo once. Rizo Brain sorts what you tell it into seven regions: preferences, projects, skills, achievements, education, experience and patterns. It marks the emptiest one, so you know what to add next.</p>
+      <div class="ui">
+        <div class="msg them">What kind of team do you want to join next?</div>
+        <div class="msg me">A small product team where design has a seat at the table.</div>
+        <div class="r"><span class="m">Saved to</span><span class="pill go" style="margin-left:0">Preferences</span><span class="pill" style="margin-left:0">Goals</span></div>
+      </div>
+      <dl class="rows">
+        <div><dt>Skill questions</dt><dd>Short timed questions when you're ready. The review shows what was right. No score.</dd></div>
+        <div><dt>Resume</dt><dd>A master CV from your Brain, and one tailored to each job.</dd></div>
+        <div><dt>Portfolio</dt><dd>A public page with what you choose to show.</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <section class="close">
+    <div class="wrap">
+      <h2>Your next role is one referral away. <span>Start with your Brain.</span></h2>
+      <div class="side">
+        <p>Sign up with your email, tell Rizo about your work, and your first deck is ready.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="https://app.layrize.com">Open layRize</a>
+          <a class="btn btn-quiet" href="https://app.layrize.com/onboarding?start=signup">Become a Ref</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 layRize</span>
+    <nav aria-label="Footer"><a href="#jobs">Jobs</a><a href="#refs">Refs</a><a href="#grow">Grow</a><a href="#social">Social</a><a href="#brain">Rizo Brain</a><a href="https://app.layrize.com">Open layRize</a></nav>
+  </div>
+</footer>
+
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
+const canvas = document.getElementById("brain-3d");
+const stage = canvas.parentElement;
+const tag = document.getElementById("zone-tag");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Region cuts, the same as the app (brainRegions.ts). x right, y up, z front, all in [-1, 1]. */
+const ZONES = ["Preferences", "Projects", "Skills", "Achievements", "Education", "Experience", "Patterns"];
+const STEM = 7;
+function regionAt(x, y, z) {
+  if (y < -0.42 && Math.abs(x) < 0.22 && z > -0.4 && z < 0.2) return STEM;
+  if (z < -0.2 && y < -0.3 + 0.08 * (-z - 0.2) + 0.02 * Math.sin(x * 14)) return 6;
+  if (y < -0.02 - 0.25 * z + 0.025 * Math.sin(z * 16) && z > -0.62 && z < 0.62 && Math.abs(x) > 0.24) return 5;
+  const s = z + 0.35 * y + 0.03 * Math.sin(y * 11 + x * 4);
+  if (s > 0.45) return 0; if (s > 0.02) return 1; if (s > -0.34) return 2; if (s > -0.66) return 3; return 4;
+}
+const REGION_GLSL = `
+int brainRegion(vec3 p) {
+  if (p.y < -0.42 && abs(p.x) < 0.22 && p.z > -0.4 && p.z < 0.2) return 7;
+  if (p.z < -0.2 && p.y < -0.3 + 0.08 * (-p.z - 0.2) + 0.02 * sin(p.x * 14.0)) return 6;
+  if (p.y < -0.02 - 0.25 * p.z + 0.025 * sin(p.z * 16.0) && p.z > -0.62 && p.z < 0.62 && abs(p.x) > 0.24) return 5;
+  float s = p.z + 0.35 * p.y + 0.03 * sin(p.y * 11.0 + p.x * 4.0);
+  if (s > 0.45) return 0; if (s > 0.02) return 1; if (s > -0.34) return 2; if (s > -0.66) return 3; return 4;
+}`;
+const BASE = ["#4C4F5B", "#41444F", "#535663", "#464954", "#4F525E", "#494C58", "#3E414C", "#2E3036"];
+const OPEN = new THREE.Color("#2BB58C"), MINT = new THREE.Color("#3FD6A6");
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { /* no WebGL: the page reads fine without the brain */ }
+if (renderer) start();
+
+async function start() {
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+  const key = new THREE.DirectionalLight(0xFFF3E6, 2.1); key.position.set(2.5, 3, 4); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xBBC8FF, 0.55); fill.position.set(-3, -1, 2); scene.add(fill);
+  const back = new THREE.DirectionalLight(0x3FD6A6, 0.7); back.position.set(0, 2, -4); scene.add(back);
+  const under = new THREE.PointLight(0x3FD6A6, 0.5, 5); under.position.set(0, -1.6, 1.2); scene.add(under);
+
+  const [mesh, normal, cavity] = await Promise.all([
+    fetch("brain/mesh.json").then((r) => r.json()),
+    new THREE.TextureLoader().loadAsync("brain/normal.jpg"),
+    new THREE.TextureLoader().loadAsync("brain/cavity.jpg"),
+  ]);
+  const buf = (b64) => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Int16Array(buf(mesh.position)), 3, true));
+  g.setAttribute("normal", new THREE.BufferAttribute(new Int8Array(buf(mesh.normal)), 3, true));
+  g.setAttribute("tangent", new THREE.BufferAttribute(new Int8Array(buf(mesh.tangent)), 4, true));
+  g.setAttribute("uv", new THREE.BufferAttribute(new Uint16Array(buf(mesh.uv)), 2, true));
+  g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf(mesh.index)), 1));
+  g.computeBoundingSphere();
+  for (const t of [normal, cavity]) { t.flipY = false; t.needsUpdate = true; }
+
+  // Satin graphite with a clear coat and a mint sheen; each region its own shade, the active one green.
+  const uniforms = {
+    uColor: { value: BASE.map((c) => new THREE.Color(c)) },
+    uGlow: { value: new Array(8).fill(0) },
+    uCavity: { value: cavity },
+    uMint: { value: MINT },
+    uTime: { value: 0 },
+  };
+  const material = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, roughness: 0.42, metalness: 0.08, clearcoat: 0.55, clearcoatRoughness: 0.32,
+    sheen: 0.12, sheenRoughness: 0.5, sheenColor: new THREE.Color("#8FF0CF"), normalMap: normal,
+  });
+  material.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vLocal;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLocal = position;");
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", `#include <common>
+varying vec3 vLocal; uniform vec3 uColor[8]; uniform float uGlow[8]; uniform sampler2D uCavity; uniform vec3 uMint; uniform float uTime;
+${REGION_GLSL}`)
+      .replace("#include <color_fragment>", `#include <color_fragment>
+int zone = brainRegion(vLocal);
+vec3 zc = uColor[0]; float zg = 0.0;
+for (int i = 0; i < 8; i++) { if (i == zone) { zc = uColor[i]; zg = uGlow[i]; } }
+float e = 0.015;
+bool edge = brainRegion(vLocal + vec3(e, 0.0, 0.0)) != zone || brainRegion(vLocal - vec3(e, 0.0, 0.0)) != zone
+  || brainRegion(vLocal + vec3(0.0, e, 0.0)) != zone || brainRegion(vLocal - vec3(0.0, e, 0.0)) != zone
+  || brainRegion(vLocal + vec3(0.0, 0.0, e)) != zone || brainRegion(vLocal - vec3(0.0, 0.0, e)) != zone;
+float cav = texture2D(uCavity, vNormalMapUv).r;
+diffuseColor.rgb = zc * (0.45 + 0.65 * smoothstep(0.08, 0.75, cav));
+if (edge) diffuseColor.rgb = vec3(0.015);`)
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+float sweep = pow(max(0.0, sin(vLocal.z * 1.4 + vLocal.y * 2.2 - uTime * 0.8)), 42.0);
+totalEmissiveRadiance += uMint * (edge ? 0.2 : zg + sweep * 0.12);`)
+      .replace("#include <opaque_fragment>", `float rim = pow(1.0 - abs(dot(normalize(geometryNormal), normalize(vViewPosition))), 2.6);
+outgoingLight += mix(uMint, vec3(0.78, 0.86, 1.0), 0.3) * rim * 0.12;
+#include <opaque_fragment>`);
+  };
+
+  const root = new THREE.Group(); root.rotation.x = 0.18; scene.add(root);
+  const turn = new THREE.Group(); root.add(turn);
+  const brain = new THREE.Mesh(g, material); turn.add(brain);
+
+  // Ring of light, a glow beneath and fine dust, as in the app.
+  const glow = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+  const ringPts = []; for (let i = 0; i <= 128; i++) { const a = (i / 128) * Math.PI * 2; ringPts.push(new THREE.Vector3(Math.cos(a) * 1.1, -0.62, Math.sin(a) * 1.1)); }
+  const ringGeo = new THREE.BufferGeometry().setFromPoints(ringPts);
+  root.add(new THREE.Line(ringGeo, new THREE.LineBasicMaterial({ color: MINT, opacity: 0.35, ...glow })));
+  const inner = new THREE.Line(ringGeo, new THREE.LineBasicMaterial({ color: MINT, opacity: 0.14, ...glow })); inner.scale.setScalar(0.86); inner.position.y = -0.62 * 0.14; root.add(inner);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.ShaderMaterial({ ...glow, uniforms: { uColor: { value: MINT } },
+    vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: "uniform vec3 uColor; varying vec2 vUv; void main() { float d = length(vUv - 0.5) * 2.0; gl_FragColor = vec4(uColor, pow(max(0.0, 1.0 - d), 2.4) * 0.32); }" }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.66; root.add(floor);
+  const DUST = 140, dpos = new Float32Array((DUST + 2) * 3), dseed = new Float32Array(DUST + 2);
+  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < DUST; i++) { const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = 1.1 + rnd() * 0.45, k = Math.sqrt(1 - u * u); dpos.set([Math.cos(a) * k * r, u * r * 0.8, Math.sin(a) * k * r], i * 3); dseed[i] = rnd(); }
+  dseed[DUST] = dseed[DUST + 1] = 2;
+  const dustGeo = new THREE.BufferGeometry(); const dustPos = new THREE.BufferAttribute(dpos, 3);
+  dustGeo.setAttribute("position", dustPos); dustGeo.setAttribute("seed", new THREE.BufferAttribute(dseed, 1));
+  const dustMat = new THREE.ShaderMaterial({ ...glow, uniforms: { uColor: { value: MINT }, uTime: { value: 0 } },
+    vertexShader: `attribute float seed; uniform float uTime; varying float vA;
+      void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); float spark = step(1.5, seed);
+        vA = spark > 0.5 ? 1.0 : 0.25 + 0.55 * (0.5 + 0.5 * sin(uTime * (0.8 + seed * 1.6) + seed * 40.0));
+        gl_PointSize = (spark > 0.5 ? 80.0 : 18.0 + seed * 20.0) / -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 uColor; varying float vA; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(mix(uColor, vec3(1.0), 0.25), pow(max(0.0, 1.0 - d), 2.0) * vA); }` });
+  const dust = new THREE.Points(dustGeo, dustMat); dust.frustumCulled = false; root.add(dust);
+
+  // Where each region's tag sits: the outermost point of the region on each side.
+  const pos = g.getAttribute("position"), v = new THREE.Vector3();
+  const anchors = ZONES.map((_, z) => [0, 1].map((side) => {
+    const sum = new THREE.Vector3(); let n = 0;
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); if (regionAt(v.x, v.y, v.z) === z && (v.x < 0 ? 0 : 1) === side) { sum.add(v); n++; } }
+    const dir = sum.divideScalar(Math.max(1, n)).normalize(); let best = new THREE.Vector3(), score = -Infinity;
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); if (regionAt(v.x, v.y, v.z) !== z || (v.x < 0 ? 0 : 1) !== side) continue;
+      const s = v.clone().normalize().dot(dir) + 0.15 * v.length(); if (s > score) { score = s; best = v.clone(); } }
+    return best;
+  }));
+
+  function fit() {
+    const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    const vf = THREE.MathUtils.degToRad(camera.fov / 2), hz = Math.atan(Math.tan(vf) * camera.aspect);
+    camera.position.set(0, 0, Math.max(1.16 / Math.tan(hz), 0.96 / Math.tan(vf)) + 1.1);
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(fit).observe(stage); fit();
+
+  // Which chapter is in view decides the lit region.
+  let active = -1, all = false, yaw = -1.1, target = null, dragging = false, lastX = 0, vel = 0;
+  const zname = document.getElementById("zone-name"), zcount = document.getElementById("zone-count");
+  const links = [...document.querySelectorAll(".nav-links a")];
+  function setChapter(el) {
+    const z = el.dataset.zone;
+    all = z === "all"; active = all || z === "-1" ? -1 : +z;
+    if (active >= 0) {
+      zname.textContent = el.dataset.label; zcount.textContent = el.dataset.count;
+      const a = anchors[active][0].z + anchors[active][1].z >= 0 ? anchors[active][0] : anchors[active][0];
+      const c = anchors[active][0].clone().add(anchors[active][1]).multiplyScalar(0.5);
+      target = Math.atan2(-c.x, c.z) - 0.9; // a three-quarter view of the region, from the left
+      if (Math.abs(c.x) < 0.2 && c.z < 0) target = Math.PI - 0.9;
+    } else target = null;
+    links.forEach((l) => l.classList.toggle("on", l.getAttribute("href") === "#" + el.id));
+  }
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setChapter(e.target)), { rootMargin: "-45% 0px -45% 0px" });
+  document.querySelectorAll(".chapter").forEach((c) => io.observe(c));
+
+  canvas.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; target = null; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", (e) => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; vel = dx * 0.01; yaw += vel; });
+  canvas.addEventListener("pointerup", () => { dragging = false; });
+
+  let visible = true;
+  new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(stage);
+  const clock = new THREE.Clock(), p = new THREE.Vector3();
+  function frame() {
+    requestAnimationFrame(frame);
+    if (!visible) return;
+    const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+    if (!dragging) {
+      if (target != null) { let d = ((target - yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; yaw += d * Math.min(1, dt * 2.6); }
+      else { vel *= 0.94; yaw += vel + (reduce ? 0 : dt * 0.16); }
+    }
+    turn.rotation.y = yaw;
+    // Colours: the active region green and glowing; on the Brain chapter the regions light in turn.
+    const cycle = all ? Math.floor(t / 1.1) % 7 : -1;
+    for (let i = 0; i < 7; i++) {
+      const on = i === active || i === cycle;
+      uniforms.uColor.value[i].lerp(on ? OPEN : new THREE.Color(BASE[i]), Math.min(1, dt * 6));
+      uniforms.uGlow.value[i] += ((on ? 0.22 + 0.1 * Math.sin(t * 3) : 0) - uniforms.uGlow.value[i]) * Math.min(1, dt * 6);
+    }
+    uniforms.uTime.value = t; dustMat.uniforms.uTime.value = t; dust.rotation.y = t * 0.05;
+    for (let s = 0; s < 2; s++) { const a = t * 0.6 + s * Math.PI - dust.rotation.y; dustPos.setXYZ(DUST + s, Math.cos(a) * 1.1, -0.62, Math.sin(a) * 1.1); }
+    dustPos.needsUpdate = true;
+    renderer.render(scene, camera);
+    // The tag follows the active region on the side facing the camera.
+    if (active >= 0) {
+      brain.updateMatrixWorld();
+      const [l, r] = anchors[active].map((a) => a.clone().applyMatrix4(brain.matrixWorld));
+      const front = l.z > r.z ? l : r;
+      p.copy(front).project(camera);
+      const x = (p.x * 0.5 + 0.5) * stage.clientWidth, y = (-p.y * 0.5 + 0.5) * stage.clientHeight;
+      tag.style.transform = `translate(${Math.round(x + 14)}px, ${Math.round(y - 16)}px)`;
+      tag.style.opacity = 1;
+    } else tag.style.opacity = 0;
+  }
+  frame();
+}
+</script>
+
+</body>
+</html>
