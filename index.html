@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a scroll story. The app's own 3D Brain stays pinned on the right (on top on phones) while the
+/* Layout: a scroll story. The app's own 3D Brain stays pinned on the right (on phones it sits once under the headline) while the
    chapters scroll past; each chapter lights the region of the Brain that part of layRize reads from. */
 :root {
   --bg: #0A0A0B;
@@ -159,15 +159,20 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 footer nav { display: flex; flex-wrap: wrap; gap: 24px; }
 footer a:hover { color: var(--ink); }
 
-/* Tablet and phone: the Brain pins to the top, the chapters scroll under it */
+/* Tablet and phone: no pinning. The Brain sits once under the headline and scrolls away with the page,
+   so nothing covers the text. It cycles through its regions on its own there. */
 @media (max-width: 900px) {
   :root { --nav: 56px; }
   .nav-links { display: none; }
-  .story { display: block; }
-  .stage { position: sticky; z-index: 5; height: 38svh; min-height: 250px; max-height: 360px; margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))); background: radial-gradient(70% 70% at 50% 50%, rgba(63, 214, 166, .14), transparent 70%), linear-gradient(var(--bg) 90%, rgba(10, 10, 11, 0)); border-bottom: 1px solid var(--line); }
+  .nav-cta { margin-left: auto; }
+  .story { display: flex; flex-direction: column; }
+  .story > .chapter { order: 2; }
+  .story > .hero { order: 0; }
+  .stage { order: 1; align-self: stretch; position: relative; top: auto; height: min(78vw, 340px); min-height: 0; margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))); background: radial-gradient(60% 60% at 50% 50%, rgba(63, 214, 166, .12), transparent 70%); }
+  .zone-tag { display: none; }
   .caption { display: none; }
   .chapter { min-height: 0; padding-block: 56px; gap: 22px; }
-  .chapter.hero { padding-top: 24px; }
+  .chapter.hero { padding-top: 24px; padding-bottom: 8px; border-bottom: 0; }
   .close .wrap { padding-block: 88px; }
   .close h2, .close .side { grid-column: 1 / -1; }
 }
@@ -477,9 +482,10 @@ outgoingLight += mix(uMint, vec3(0.78, 0.86, 1.0), 0.3) * rim * 0.12;
   let active = -1, all = false, yaw = -1.1, target = null, dragging = false, lastX = 0, vel = 0;
   const zname = document.getElementById("zone-name"), zcount = document.getElementById("zone-count");
   const links = [...document.querySelectorAll(".nav-links a")];
+  const phone = matchMedia("(max-width: 900px)");
   function setChapter(el) {
     const z = el.dataset.zone;
-    all = z === "all"; active = all || z === "-1" ? -1 : +z;
+    all = z === "all" || phone.matches; active = all || z === "-1" ? -1 : +z;
     if (active >= 0) {
       zname.textContent = el.dataset.label; zcount.textContent = el.dataset.count;
       const a = anchors[active][0].z + anchors[active][1].z >= 0 ? anchors[active][0] : anchors[active][0];
@@ -494,7 +500,9 @@ outgoingLight += mix(uMint, vec3(0.78, 0.86, 1.0), 0.3) * rim * 0.12;
 
   canvas.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; target = null; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener("pointermove", (e) => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; vel = dx * 0.01; yaw += vel; });
-  canvas.addEventListener("pointerup", () => { dragging = false; });
+  // A vertical swipe is handed to the page scroll (touch-action: pan-y) and arrives here as pointercancel.
+  const release = () => { dragging = false; };
+  canvas.addEventListener("pointerup", release); canvas.addEventListener("pointercancel", release); canvas.addEventListener("lostpointercapture", release);
 
   let visible = true;
   new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(stage);
