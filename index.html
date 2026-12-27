@@ -365,9 +365,13 @@ int brainRegion(vec3 p) {
 const BASE = ["#4C4F5B", "#41444F", "#535663", "#464954", "#4F525E", "#494C58", "#3E414C", "#2E3036"];
 const OPEN = new THREE.Color("#2BB58C"), MINT = new THREE.Color("#3FD6A6");
 
+// layrize.com/?debug prints on the page why the 3D Brain did not start (the still image stays either way).
+const why = (msg) => { console.warn("Brain 3D:", msg); if (location.search.includes("debug")) { const d = document.createElement("pre"); d.textContent = "Brain 3D: " + msg; d.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99;max-width:90vw;white-space:pre-wrap;font:12px monospace;background:#300;color:#fcc;padding:8px;border-radius:6px"; document.body.append(d); } };
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { /* no WebGL: the page reads fine without the brain */ }
-if (renderer) start().catch(() => { /* the still image stays */ });
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { why("WebGL is not available in this browser (" + (e && e.message) + "). Turn on graphics acceleration and restart the browser."); }
+if (renderer) start().catch((e) => why("failed while loading: " + (e && e.message)));
+canvas.addEventListener("webglcontextlost", () => { stage.classList.remove("live"); why("the graphics card dropped the 3D view (context lost)."); });
+if (renderer && location.search.includes("debug")) setTimeout(() => { if (!stage.classList.contains("live")) why("not drawn after 8 s"); else { const gl = renderer.getContext(), x = gl.getExtension("WEBGL_debug_renderer_info"); why("OK, drawing on " + (x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : "GPU")); } }, 8000);
 
 async function start() {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -518,7 +522,7 @@ outgoingLight += mix(uMint, vec3(0.78, 0.86, 1.0), 0.3) * rim * 0.12;
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
     if (!dragging) {
       if (target != null) { let d = ((target - yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; yaw += d * Math.min(1, dt * 2.6); }
-      else { vel *= 0.94; yaw += vel + (reduce ? 0 : dt * 0.16); }
+      else { vel *= 0.94; yaw += vel + (reduce ? 0 : dt * 0.45); }
     }
     turn.rotation.y = yaw;
     // Colours: the active region green and glowing; on the Brain chapter the regions light in turn.
