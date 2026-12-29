@@ -19,7 +19,7 @@
 <meta name="twitter:title" content="layRize: get referred from inside, with Rizo">
 <meta name="twitter:description" content="Rizo keeps one Brain of your career, picks the jobs that fit and prepares the ask. A real insider decides to refer you.">
 <meta name="twitter:image" content="https://layrize.com/og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"layRize","url":"https://layrize.com/","logo":"https://layrize.com/apple-touch-icon.png"},{"@type":"WebApplication","name":"layRize","url":"https://app.layrize.com/","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android","description":"Job referrals from insiders, an AI agent (Rizo) that picks jobs and prepares requests, AI and human mock interviews, mentors and meetups.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"layRize","url":"https://layrize.com/","logo":"https://layrize.com/apple-touch-icon.png"},{"@type":"WebApplication","name":"layRize","url":"https://layrize.com/","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android","description":"Job referrals from insiders, an AI agent (Rizo) that picks jobs and prepares requests, AI and human mock interviews, mentors and meetups.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -65,6 +65,8 @@ main, footer { position: relative; }
 .btn:hover { background: rgba(63, 214, 166, .08); box-shadow: 0 0 24px -6px rgba(63, 214, 166, .55); }
 .btn-primary { color: var(--green); }
 .btn-quiet { border-color: rgba(63, 214, 166, .35); }
+.hero > .soon, .soon { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.soon i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
 
 /* Nav */
 .nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; height: var(--nav); background: rgba(10, 10, 11, .55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
@@ -198,7 +200,7 @@ footer a:hover { color: var(--ink); }
     <nav class="nav-links" aria-label="Sections">
       <a href="#rizo">Rizo</a><a href="#jobs">Jobs</a><a href="#refs">Refs</a><a href="#grow">Grow</a><a href="#social">Social</a><a href="#brain">Rizo Brain</a>
     </nav>
-    <a class="btn btn-primary nav-cta" href="https://app.layrize.com">Open layRize</a>
+    <a class="btn btn-primary nav-cta" href="mailto:support@layrize.com?subject=layRize">Talk to us</a>
   </div>
 </header>
 
@@ -215,9 +217,10 @@ footer a:hover { color: var(--ink); }
       <h1>Tell it once. <span>Get referred from inside.</span></h1>
       <p>Rizo, your agent, keeps one Brain of your career: what you've done, what you're good at, what you want next. He picks the roles that fit and prepares the request. A real insider at the company decides to refer you.</p>
       <div class="ctas">
-        <a class="btn btn-primary" href="https://app.layrize.com/onboarding?start=signup">Get started</a>
+        <a class="btn btn-primary" href="mailto:support@layrize.com?subject=layRize">Talk to us</a>
         <a class="btn btn-quiet" href="#rizo">Meet Rizo</a>
       </div>
+      <p class="soon"><i></i>Launching soon. Not open for sign-ups yet.</p>
     </section>
     <section class="chapter" id="rizo" data-zone="all" data-label="Rizo" data-count="" data-caption="Rizo reads <b>all of your Brain</b>.">
       <div class="kicker"><span>Rizo</span><i></i>your <em>agent</em></div>
@@ -318,10 +321,9 @@ footer a:hover { color: var(--ink); }
     <div class="wrap">
       <h2>Your next role is one referral away. <span>Start with your Brain.</span></h2>
       <div class="side">
-        <p>Sign up with your email, tell Rizo about your work, and your first deck is ready.</p>
+        <p>layRize opens to its first users soon. To hear when it does, or to join as a Ref at your company, write to us.</p>
         <div class="ctas">
-          <a class="btn btn-primary" href="https://app.layrize.com">Open layRize</a>
-          <a class="btn btn-quiet" href="https://app.layrize.com/onboarding?start=signup">Become a Ref</a>
+          <a class="btn btn-primary" href="mailto:support@layrize.com?subject=layRize">Talk to us</a>
         </div>
       </div>
     </div>
@@ -331,7 +333,7 @@ footer a:hover { color: var(--ink); }
 <footer>
   <div class="wrap">
     <span>© 2026 layRize</span>
-    <nav aria-label="Footer"><a href="#jobs">Jobs</a><a href="#refs">Refs</a><a href="#grow">Grow</a><a href="#social">Social</a><a href="#brain">Rizo Brain</a><a href="https://app.layrize.com">Open layRize</a></nav>
+    <nav aria-label="Footer"><a href="#jobs">Jobs</a><a href="#refs">Refs</a><a href="#grow">Grow</a><a href="#social">Social</a><a href="#brain">Rizo Brain</a><a href="mailto:support@layrize.com">Contact</a></nav>
   </div>
 </footer>
 
