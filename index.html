@@ -66,6 +66,30 @@ main, footer { position: relative; }
 .btn-primary { color: var(--green); }
 .btn-quiet { border-color: rgba(63, 214, 166, .35); }
 .hero > .soon, .soon { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+button.btn { font-family: inherit; cursor: pointer; }
+/* Waitlist dialog */
+.wl { width: min(440px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line2); background: #0E0F11; color: var(--ink); border-radius: 0; box-shadow: 0 30px 80px -20px rgba(0,0,0,.8), 0 0 40px -12px rgba(63,214,166,.35); }
+.wl::backdrop { background: rgba(5,5,6,.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.wl form, .wl .done { display: flex; flex-direction: column; gap: 18px; padding: 28px; }
+.wl h3 { font: 600 24px/1.15 var(--display, inherit); margin: 0; }
+.wl p { margin: 0; color: var(--ink2); font-size: 15px; }
+.wl label.f { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--ink2); }
+.wl input[type=email] { height: 48px; padding: 0 14px; background: #000; border: 1px solid var(--line2); color: var(--ink); font: 500 16px var(--sans); outline: none; border-radius: 0; }
+.wl input[type=email]:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(63,214,166,.18); }
+.wl .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 0; padding: 0; margin: 0; }
+.wl .roles legend { font-size: 13px; color: var(--ink2); margin-bottom: 8px; padding: 0; }
+.wl .roles label { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line2); font-size: 14px; cursor: pointer; }
+.wl .roles label:has(input:checked) { border-color: var(--green); background: rgba(63,214,166,.07); }
+.wl .roles input { accent-color: #3FD6A6; margin: 0; }
+.wl [hidden] { display: none !important; }
+.wl .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.wl .err { color: #FF8A8A; font-size: 14px; min-height: 0; }
+.wl .err:empty { display: none; }
+.wl .row { display: flex; gap: 8px; }
+.wl .row .btn { flex: 1; justify-content: center; }
+.wl .x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; background: none; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; }
+.wl .x:hover { color: var(--ink); }
+.wl .tick { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(63,214,166,.12); color: var(--green); font-size: 22px; }
 .soon i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
 
 /* Nav */
@@ -200,7 +224,7 @@ footer a:hover { color: var(--ink); }
     <nav class="nav-links" aria-label="Sections">
       <a href="#rizo">Rizo</a><a href="#jobs">Jobs</a><a href="#refs">Refs</a><a href="#grow">Grow</a><a href="#social">Social</a><a href="#brain">Rizo Brain</a>
     </nav>
-    <a class="btn btn-primary nav-cta" href="mailto:support@layrize.com?subject=layRize">Talk to us</a>
+    <button type="button" class="btn btn-primary nav-cta" data-waitlist>Join the waitlist</button>
   </div>
 </header>
 
@@ -217,10 +241,10 @@ footer a:hover { color: var(--ink); }
       <h1>Tell it once. <span>Get referred from inside.</span></h1>
       <p>Rizo, your agent, keeps one Brain of your career: what you've done, what you're good at, what you want next. He picks the roles that fit and prepares the request. A real insider at the company decides to refer you.</p>
       <div class="ctas">
-        <a class="btn btn-primary" href="mailto:support@layrize.com?subject=layRize">Talk to us</a>
+        <button type="button" class="btn btn-primary" data-waitlist>Join the waitlist</button>
         <a class="btn btn-quiet" href="#rizo">Meet Rizo</a>
       </div>
-      <p class="soon"><i></i>Launching soon. Not open for sign-ups yet.</p>
+      <p class="soon"><i></i>Launching soon. Join the waitlist to get in first.</p>
     </section>
     <section class="chapter" id="rizo" data-zone="all" data-label="Rizo" data-count="" data-caption="Rizo reads <b>all of your Brain</b>.">
       <div class="kicker"><span>Rizo</span><i></i>your <em>agent</em></div>
@@ -321,9 +345,10 @@ footer a:hover { color: var(--ink); }
     <div class="wrap">
       <h2>Your next role is one referral away. <span>Start with your Brain.</span></h2>
       <div class="side">
-        <p>layRize opens to its first users soon. To hear when it does, or to join as a Ref at your company, write to us.</p>
+        <p>layRize opens to its first users soon. Join the waitlist and we'll email you when it does, as a job seeker or as a Ref at your company.</p>
         <div class="ctas">
-          <a class="btn btn-primary" href="mailto:support@layrize.com?subject=layRize">Talk to us</a>
+          <button type="button" class="btn btn-primary" data-waitlist data-role="seeker">Join the waitlist</button>
+          <a class="btn btn-quiet" href="mailto:support@layrize.com?subject=layRize">Talk to us</a>
         </div>
       </div>
     </div>
@@ -552,6 +577,62 @@ outgoingLight += mix(uMint, vec3(0.78, 0.86, 1.0), 0.3) * rim * 0.12;
   }
   frame();
 }
+</script>
+
+<dialog class="wl" id="waitlist" aria-labelledby="wl-title">
+  <button type="button" class="x" aria-label="Close" data-close>&times;</button>
+  <form id="wl-form" novalidate>
+    <h3 id="wl-title">Join the waitlist</h3>
+    <p>layRize isn't open yet. Leave your email and we'll let you know as soon as you can get in.</p>
+    <label class="f">Email<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required maxlength="254"></label>
+    <fieldset class="roles">
+      <legend>I'm joining as</legend>
+      <label><input type="radio" name="role" value="seeker" checked>Looking for a job</label>
+      <label><input type="radio" name="role" value="ref">A Ref who refers</label>
+    </fieldset>
+    <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    <p class="err" role="alert"></p>
+    <div class="row"><button type="submit" class="btn btn-primary">Join the waitlist</button></div>
+  </form>
+  <div class="done" hidden>
+    <div class="tick" aria-hidden="true">&#10003;</div>
+    <h3>You're on the list</h3>
+    <p>We'll email <b class="who"></b> when layRize opens. Thanks for the interest.</p>
+    <div class="row"><button type="button" class="btn btn-quiet" data-close>Close</button></div>
+  </div>
+</dialog>
+<script>
+(() => {
+  // The waitlist goes to the layRize API (POST /waitlist). It always answers 204, so a repeat join looks the same.
+  const API = "https://layon-user-service.proudground-e4197366.centralindia.azurecontainerapps.io";
+  const dlg = document.getElementById("waitlist"), form = document.getElementById("wl-form");
+  const done = dlg.querySelector(".done"), err = form.querySelector(".err"), submit = form.querySelector("[type=submit]");
+  const open = (role) => {
+    form.hidden = false; done.hidden = true; err.textContent = "";
+    if (role) form.role.value = role;
+    dlg.showModal(); setTimeout(() => form.email.focus(), 30);
+  };
+  document.querySelectorAll("[data-waitlist]").forEach((b) => b.addEventListener("click", () => open(b.dataset.role)));
+  dlg.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => dlg.close()));
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  form.email.addEventListener("input", () => { err.textContent = ""; });
+  if (location.hash === "#waitlist") open();
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); err.textContent = "";
+    const email = form.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = "Enter a valid email address."; form.email.focus(); return; }
+    submit.disabled = true; submit.textContent = "Joining…";
+    try {
+      const r = await fetch(API + "/waitlist", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, role: form.role.value, ...(form.website.value ? { website: form.website.value } : {}) }) });
+      if (r.status === 429) throw new Error("Too many tries from this network. Try again in a while.");
+      if (!r.ok) throw new Error("That didn't go through. Check the email and try again.");
+      done.querySelector(".who").textContent = email; form.hidden = true; done.hidden = false; form.reset();
+    } catch (x) {
+      err.textContent = x instanceof TypeError ? "Couldn't reach layRize. Check your connection and try again." : x.message;
+    } finally { submit.disabled = false; submit.textContent = "Join the waitlist"; }
+  });
+})();
 </script>
 
 </body>
